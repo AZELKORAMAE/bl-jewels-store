@@ -1,16 +1,17 @@
 "use client";
 
 import { Check, ShoppingBag, Zap } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QuantityStepper } from "@/components/site/CartDrawer";
-import { OrderModal } from "@/components/shop/OrderModal";
+import { BUY_NOW_KEY, type OrderLine } from "@/components/shop/OrderForm";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 import type { Product } from "@/lib/types";
 
 const SIZES = ["5", "6", "7", "8", "9", "10"];
 
-/** Événement qui ouvre le formulaire de commande de la fiche produit. */
+/** Événement qui envoie vers la page de commande depuis la fiche produit. */
 export const OPEN_ORDER_EVENT = "bl:open-order";
 
 /** Bouton « Commander » posé sur la photo du produit (mobile). */
@@ -36,16 +37,34 @@ export function AddToCart({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-  const [orderOpen, setOrderOpen] = useState(false);
+  const router = useRouter();
   const soldOut = product.stock <= 0;
   const max = Math.min(20, Math.max(product.stock, 1));
 
-  // Bouton « Commander » posé sur la photo (fiche produit, mobile) : ouvre le même formulaire
+  // « Commander » : page de commande en pleine page avec ce produit (taille et quantité choisies)
+  const order = () => {
+    const line: OrderLine = {
+      productId: product.id,
+      name: product.name,
+      image: product.images[0] ?? null,
+      price: product.price,
+      compareAt: product.compare_at_price && product.compare_at_price > product.price ? product.compare_at_price : null,
+      quantity: qty,
+      size: product.requires_size ? size : null,
+      sizable: Boolean(product.requires_size),
+      paidShipping: product.free_shipping === false,
+    };
+    try {
+      sessionStorage.setItem(BUY_NOW_KEY, JSON.stringify([line]));
+    } catch {}
+    router.push("/checkout");
+  };
+
+  // Bouton « Commander » posé sur la photo (fiche produit, mobile) : même page de commande
   useEffect(() => {
-    const open = () => setOrderOpen(true);
-    window.addEventListener(OPEN_ORDER_EVENT, open);
-    return () => window.removeEventListener(OPEN_ORDER_EVENT, open);
-  }, []);
+    window.addEventListener(OPEN_ORDER_EVENT, order);
+    return () => window.removeEventListener(OPEN_ORDER_EVENT, order);
+  });
 
   const onAdd = () => {
     add(
@@ -118,7 +137,7 @@ export function AddToCart({ product }: { product: Product }) {
       {!soldOut && (
         <button
           type="button"
-          onClick={() => setOrderOpen(true)}
+          onClick={order}
           className="btn-primary mb-3 w-full animate-attention justify-between max-md:hidden bg-bordeaux-500 px-6 text-[13px] shadow-lg shadow-bordeaux-500/30 hover:animate-none hover:bg-bordeaux-400"
         >
           <span className="inline-flex items-center gap-2">
@@ -143,23 +162,6 @@ export function AddToCart({ product }: { product: Product }) {
           )}
         </button>
       </div>
-      <OrderModal
-        open={orderOpen}
-        onClose={() => setOrderOpen(false)}
-        lines={[
-          {
-            productId: product.id,
-            name: product.name,
-            image: product.images[0] ?? null,
-            price: product.price,
-            compareAt: product.compare_at_price && product.compare_at_price > product.price ? product.compare_at_price : null,
-            quantity: qty,
-            size: product.requires_size ? size : null,
-            sizable: Boolean(product.requires_size),
-            paidShipping: product.free_shipping === false,
-          },
-        ]}
-      />
     </div>
   );
 }

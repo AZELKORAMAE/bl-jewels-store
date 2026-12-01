@@ -4,9 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { OrderModal } from "@/components/shop/OrderModal";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { lineKey, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useEscape, useLockBody } from "@/lib/hooks";
@@ -14,8 +13,8 @@ import { useEscape, useLockBody } from "@/lib/hooks";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function CartDrawer() {
-  const { items, isOpen, close, update, remove, subtotal, savings, shipping, count, clear } = useCart();
-  const [orderOpen, setOrderOpen] = useState(false);
+  const { items, isOpen, close, update, remove, subtotal, savings, shipping, count } = useCart();
+  const router = useRouter();
   const pathname = usePathname();
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -33,12 +32,6 @@ export function CartDrawer() {
 
   return (
     <>
-    <OrderModal
-      open={orderOpen}
-      onClose={() => setOrderOpen(false)}
-      onOrdered={clear}
-      lines={items.map((i) => ({ productId: i.productId, name: i.name, image: i.image, price: i.price, compareAt: i.compareAt, quantity: i.quantity, size: i.size, sizable: i.sizable, paidShipping: i.paidShipping }))}
-    />
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Votre panier">
@@ -132,7 +125,7 @@ export function CartDrawer() {
                     type="button"
                     onClick={() => {
                       close();
-                      setOrderOpen(true);
+                      router.push("/checkout?panier=1");
                     }}
                     className="btn-primary mt-6 w-full"
                   >
