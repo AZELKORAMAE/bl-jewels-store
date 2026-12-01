@@ -135,8 +135,8 @@ export function OrderForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
-      {/* Récapitulatif : en haut sur téléphone, à droite sur ordinateur */}
-      <aside className="rounded-xl border border-sable bg-ivoire p-5 lg:sticky lg:top-28 lg:order-2 lg:p-6">
+      {/* Récapitulatif : sous le formulaire sur téléphone, à droite sur ordinateur */}
+      <aside className="rounded-xl border border-sable bg-ivoire p-5 order-2 lg:sticky lg:top-28 lg:p-6">
         <h2 className="flex items-baseline justify-between gap-3 border-b border-sable pb-3">
           <span className="eyebrow text-bordeaux-900">
             Votre commande <span className="text-or-700">({count})</span>
@@ -227,7 +227,7 @@ export function OrderForm({
       </aside>
 
       {/* Coordonnées */}
-      <div className="lg:order-1">
+      <div className="order-1">
         <div className="rounded-xl border border-sable bg-white p-5 md:p-8">
           <h2 className="border-b border-sable pb-4 text-center">
             <span dir="rtl" className="block text-[16px] font-semibold leading-snug text-bordeaux-900">
